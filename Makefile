@@ -13,7 +13,7 @@ CFLAGS := -std=gnu17 -O2 -Wall -fPIC -fvisibility=hidden -funsigned-char -fshort
           -ffunction-sections -fdata-sections -Ibuild -Isrc -I$(FW) -I$(SCHWUNG)/src
 
 .PHONY: all clean test
-all: dist/flameemu.tar.gz
+all: dist/flameemu-module.tar.gz
 
 FLAME_INPUTS := $(FW)/main.c $(FW)/screens.c $(FLAME)/emulator/src/emu.c
 ifeq ($(FLAME),vendor/flame)
@@ -22,7 +22,7 @@ $(FLAME_INPUTS) &:
 endif
 
 ifeq ($(SCHWUNG),build/deps/schwung)
-$(API):
+$(API) $(SCHWUNG)/LICENSE &:
 	git init -q $(SCHWUNG)
 	git -C $(SCHWUNG) fetch -q --depth 1 https://github.com/charlesvestal/schwung.git $(SCHWUNG_REV)
 	git -C $(SCHWUNG) checkout -q --detach FETCH_HEAD
@@ -37,9 +37,10 @@ $(OUT)/dsp.so: build/flame.inc build/screens.c src/plugin.c src/surface.h src/mi
 	$(CC) $(CFLAGS) -shared -Wl,--no-undefined,--gc-sections -o $@ $(SOURCES) -lm
 	$(CROSS)strip --strip-unneeded $@
 
-dist/flameemu.tar.gz: $(OUT)/dsp.so src/module.json src/ui.js
-	cp src/module.json src/ui.js $(OUT)/
-	tar -C dist -czf $@ flameemu
+dist/flameemu-module.tar.gz: $(OUT)/dsp.so src/module.json src/ui.js LICENSE README.md $(SCHWUNG)/LICENSE
+	cp src/module.json src/ui.js LICENSE README.md $(OUT)/
+	cp $(SCHWUNG)/LICENSE $(OUT)/LICENSE.schwung
+	tar -C dist -czf $@ $(addprefix flameemu/,module.json ui.js dsp.so LICENSE LICENSE.schwung README.md)
 
 build/host: tests/host.c $(API)
 	mkdir -p build
@@ -49,4 +50,4 @@ test: all build/host
 	SCHWUNG=$(SCHWUNG) node tests/move.mjs
 
 clean:
-	rm -rf build/flame.inc build/screens.c build/host build/*.pbm $(OUT) dist/flameemu.tar.gz
+	rm -rf build/flame.inc build/screens.c build/host build/*.pbm $(OUT) dist/flameemu-module.tar.gz

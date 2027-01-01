@@ -8,30 +8,29 @@ FLAME has 24 drum and 8 melodic tracks, up to 128 steps per track, and 32 patter
 
 **Status:** The ARM64 module and UI have been tested together under QEMU, not yet on a physical Move.
 
-[Install](#build-and-install) · [Launch](#launch-flame-on-move) · [First pattern](#play-your-first-pattern) · [Shortcuts](#move-controls) · [Step editing](#edit-steps-and-tracks) · [Live playing](#play-and-record) · [Patterns and songs](#patterns-and-songs) · [MIDI controls](#faders-and-universal) · [Paint](#paint) · [Backups](#saves-and-backups)
+[Install](#install-with-schwung-module-manager) · [Launch](#launch-flame-on-move) · [First pattern](#play-your-first-pattern) · [Shortcuts](#move-controls) · [Step editing](#edit-steps-and-tracks) · [Live playing](#play-and-record) · [Patterns and songs](#patterns-and-songs) · [MIDI controls](#faders-and-universal) · [Paint](#paint) · [Backups](#saves-and-backups)
 
-## Build and install
+## Install with Schwung Module Manager
 
-This repository ships source only. On Debian or Ubuntu, install the ARM64 cross-compiler and build tools:
+1. Install [Schwung](https://github.com/charlesvestal/schwung#readme) on your Move. Connect your computer and Move to the same network.
+2. [Build the module](#build-the-module) on your computer. Keep **`dist/flameemu-module.tar.gz`** compressed. The [GitHub release](https://github.com/djhardrich/schwung-flameemu-module/releases/latest) is source-only; neither GitHub’s source archive nor **From GitHub URL** installs this module.
+3. Open [Schwung Module Manager](http://move.local:7700) and go to **Modules → Install Custom Module → From Tarball**. If `move.local` doesn't resolve, use **Global Settings → System → Web Manager** on Move to find its IP address or QR code.
+4. Select `flameemu-module.tar.gz` and click **Install from File**. Wait for the installation confirmation. Restart Schwung if prompted, then [launch FLAME](#launch-flame-on-move).
+
+To update, exit FLAME with **Shift + Back** and upload the new module file the same way. Your [saves](#saves-and-backups) live outside the module folder.
+
+### Build the module
+
+On Debian or Ubuntu, install the ARM64 cross-compiler and build tools, then clone the port with its required FLAME submodule:
 
 ```sh
 sudo apt install git make python3 gcc-aarch64-linux-gnu libc6-dev-arm64-cross binutils-aarch64-linux-gnu
-git clone --recurse-submodules https://github.com/djhardrich/schwung-flameemu-module.git
+git clone --branch v1.0.0 --recurse-submodules https://github.com/djhardrich/schwung-flameemu-module.git
 cd schwung-flameemu-module
 make -j2
 ```
 
-The build requires the [FLAME submodule](vendor/flame). If you already cloned without `--recurse-submodules`, run `git submodule update --init --recursive` in the repository. Use a Git clone rather than GitHub's source ZIP, which omits submodule contents.
-
-The first build fetches the Schwung revision pinned in the [Makefile](Makefile). It produces `dist/flameemu.tar.gz` and the unpacked module in `dist/flameemu/`.
-
-With Schwung installed and SSH access enabled, close any running copy of FLAME and run:
-
-```sh
-ssh ableton@move.local 'mkdir -p /data/UserData/schwung/modules/tools && tar -xzf - -C /data/UserData/schwung/modules/tools' < dist/flameemu.tar.gz
-```
-
-Alternatively, use SFTP to copy the entire `dist/flameemu/` folder into `/data/UserData/schwung/modules/tools/`. Restart Schwung. If FLAME isn't listed, check that `module.json`, `ui.js` and `dsp.so` are directly inside `/data/UserData/schwung/modules/tools/flameemu/`, not a second nested `flameemu/` folder.
+The first build fetches the Schwung revision pinned in the [Makefile](Makefile). If you cloned without `--recurse-submodules`, run `git submodule update --init --recursive` first. Upload **`dist/flameemu-module.tar.gz`** in [Schwung Module Manager](http://move.local:7700). No SSH file transfer is needed.
 
 ## Launch FLAME on Move
 
@@ -278,3 +277,9 @@ Back up both files if present. If you turn off **Autosave**, use **Shift + Step 
 `make test` runs the packaged ARM64 plugin under QEMU and loads the UI through Schwung’s callback loader. It requires Node.js, `qemu-user` and the ARM64 cross-toolchain above. It checks both MIDI destinations, switching with held notes, USB-only hosts, CCs, clock, note-off retries and silent plugin audio. It also exercises navigation, step editing, transport, suspension and save/reload. OLED captures are written to `build/*.pbm`.
 
 The port builds against [FLAME’s custom sequencer and emulator](https://github.com/jamisonx-dev/fire-cfw-standalone-public/tree/12a17859d59683dc57f0255adb8fcbcc7db6a9a1) and [Schwung’s plugin API](https://github.com/charlesvestal/schwung/blob/cbad347cbbc36ab2856d7ed7c2321e85b470b89b/src/host/plugin_api_v1.h). Schwung handles MIDI and the Move hardware. Fire-specific USB identities, firmware updates and dedicated DAW/host ports are not part of the port. This repository contains no stock Akai firmware, code or extracted graphics.
+
+## License
+
+The original Move port, build scripts, tests and documentation in this repository are licensed under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`).
+
+That license does not cover the [upstream FLAME submodule](https://github.com/jamisonx-dev/fire-cfw-standalone-public/tree/12a17859d59683dc57f0255adb8fcbcc7db6a9a1). Its pinned revision has no published redistribution license. The compiled module contains FLAME code, so this repository publishes the port source, not a prebuilt module. [Schwung](https://github.com/charlesvestal/schwung/blob/cbad347cbbc36ab2856d7ed7c2321e85b470b89b/LICENSE) is MIT-licensed.
