@@ -1,0 +1,13 @@
+/build/
+/dist/
+
+# Keep factory dumps, flash backups and extracted device assets private.
+*.bin
+*.dfu
+*.hex
+*.syx
+*.elf
+*.rom
+*.flash
+fire_fonts_and_logos.png
+backups/

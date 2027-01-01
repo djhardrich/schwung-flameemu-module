@@ -1,0 +1,3 @@
+[submodule "vendor/flame"]
+	path = vendor/flame
+	url = https://github.com/jamisonx-dev/fire-cfw-standalone-public.git
